@@ -139,7 +139,7 @@ Prices are in EXP. The **Songbook** page (`/songbook`) lists them with their str
 | **New Age** | 1 | Gain a 7th song slot. If you replace this genre, you must pick a song to give up. |
 | **Indie** | 2 | All your dice crit one number lower. Does not affect bonus dice. |
 | **Bebop** | 1 | Once per turn, re-roll the die you just rolled and keep the higher result. |
-| **Bluegrass** | 2 | You may roll your d8 dice twice and keep the higher roll. Does not affect bonus dice. |
+| **Bluegrass** | 3 | You may roll your d8 dice twice and keep the higher roll. Does not affect bonus dice. |
 | **Opera** | 2 | Increase the rolled value of your d20s by 2. |
 | **Blues** | 3 | Once per turn, you may refresh a spent d20 song for 1 Inspiration. |
 | **Crossover** | 2 | Once per turn, a song ignores immunity. |

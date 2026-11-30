@@ -39,7 +39,7 @@ Run `OPP=1 ROUND=5 GENRES=<id> npx tsx scripts/genre-audit.ts 600`. It plays 3-b
 | **New Age** | `new-age` | 1 (1) | Gain a 7th song slot. If you replace this genre, you must pick a song to give up. | — | 28.1 |
 | **Indie** | `indie` | 2 (2) | All your dice crit one number lower. Does not affect bonus dice. | `indieCritFace` (3), `indieMaxFaces` (20), `indieCascadeBonus` (0), `indieChainFace` (4) | 34.3 |
 | **Bebop** | `bebop` | 1 (1) | Once per turn, re-roll the die you just rolled and keep the higher result. | `bebopMaxFaces` (20), `bebopUsesPerTurn` (1) | 32.9 |
-| **Bluegrass** | `bluegrass` | 2 (2) | You may roll your d8 dice twice and keep the higher roll. Does not affect bonus dice. | `bluegrassMinFaces` (8), `bluegrassMaxFaces` (8) | 39.3 |
+| **Bluegrass** | `bluegrass` | 3 (2) | You may roll your d8 dice twice and keep the higher roll. Does not affect bonus dice. | `bluegrassMinFaces` (8), `bluegrassMaxFaces` (8) | 38.1 |
 | **Opera** | `opera` | 2 (2) | Increase the rolled value of your d20s by 2. | `operaBonus` (2), `operaRaisesFace` (1) | 30.4 |
 | **Blues** | `blues` | 3 (3) | Once per turn, you may refresh a spent d20 song for 1 Inspiration. | `bluesMinFaces` (20), `bluesInspirationCost` (1) | 31.5 |
 | **Crossover** | `crossover` | 2 (2) | Once per turn, a song ignores immunity. | `crossoverMultiplier` (1) | 31.8 |
@@ -80,7 +80,7 @@ Data-defined specs, except Trip-Hop, which the `MOVE` reducer handles (`anywhere
 | **Dubstep** | `dubstep` | 2 (2) | Every time a song moves a monster without winning it over, add +2 to your next song. | `dubstepBonus` (2) | 28.8† |
 | **Trip-Hop** | `trip-hop` | 1 (2) | Once per turn, move to any space on the board. | — | 29.0 |
 
-All 30 land between **24.8% (Emo) and 39.3% (Bluegrass)**. 16 sit inside the 31–37% band. Rows swing up to ~5 points between runs, so read single rows as ±4 at best.
+All 30 land between **24.8% (Emo) and 39.0% (Baroque, historical)**. 16 sit inside the 31–37% band. Rows swing up to ~5 points between runs, so read single rows as ±4 at best.
 
 ## Outside the band
 
@@ -98,7 +98,7 @@ Latest run (600 games each, baseline 32.8%), after the earlier buffs. † Baroqu
 | **Lo-fi** | 30.9% at 3 EXP | Edge of the band |
 | **House**, **Barbershop**, **Disco** | 37.1%, 37.3%, 37.5% | Edge of the band, rules unchanged |
 | **Baroque** | 39.0% at 1 EXP | Historical result for the retired +1 rule |
-| **Bluegrass** | 39.3% at 2 EXP | d8s only; 1 EXP made no difference |
+| **Bluegrass** | 38.1% at 3 EXP | d8s only. Re-measured with 1,000 games (`OPP=1 ROUND=5`, baseline 31.8%): 39.2% at 2 EXP, 38.1% at 3, 32.8% at 4. Raised to 3 for now |
 
 **Historical adjustments:** the previous Baroque rule (+2 to a roll of 3 or less) measured **54.1%**, because a 2 or 3 on a d4 became a crit; the later +1 version measured **36.5%**. Baroque now floors rolls below 3 to 3 and has not been remeasured. Bluegrass on d4 and d8 measured **43.9%** (39.4% at 3 EXP, 37.4% at 4); it now covers d8s only.
 
