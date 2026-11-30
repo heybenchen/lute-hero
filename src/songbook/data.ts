@@ -67,7 +67,7 @@ export const GENRE_META: Record<GenreId, GenreMeta> = {
     group: 'original', timing: 'button', was: 1, win: 32.9, tunables: ['bebopMaxFaces', 'bebopUsesPerTurn'],
     note: 'A free encore button, never costs Inspiration. If the new roll is lower, your first roll stands (the use is still spent).',
   },
-  bluegrass: { group: 'original', timing: 'always', was: 2, win: 39.3, tunables: ['bluegrassMinFaces', 'bluegrassMaxFaces'] },
+  bluegrass: { group: 'original', timing: 'always', was: 2, win: 38.1, tunables: ['bluegrassMinFaces', 'bluegrassMaxFaces'] },
   opera: { group: 'original', timing: 'always', was: 2, win: 30.4, tunables: ['operaBonus', 'operaRaisesFace'] },
   blues: {
     group: 'original', timing: 'button', was: 3, win: 31.5, tunables: ['bluesMinFaces', 'bluesInspirationCost'],

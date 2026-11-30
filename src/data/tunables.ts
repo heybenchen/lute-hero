@@ -250,7 +250,7 @@ export const DEFAULT_TUNABLES: Tunables = {
   genreCostNewAge: 1,
   genreCostIndie: 2,
   genreCostBebop: 1,
-  genreCostBluegrass: 2,
+  genreCostBluegrass: 3,
   genreCostOpera: 2,
   genreCostBlues: 3,
   genreCostCrossover: 2,
