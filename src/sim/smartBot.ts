@@ -97,6 +97,12 @@ export interface SmartParams {
    * playtest Simulate tab (`SIMULATION_PACES`).
    */
   skill: number
+  /**
+   * Turns left before the showdown at which economy genres (Rap, Lo-fi, Pop)
+   * still count in full; with fewer left their worth shrinks toward
+   * `ECONOMY_FLOOR`, so the bot swaps them out once they've paid their way.
+   */
+  economyHorizon: number
 }
 
 export const DEFAULT_SMART_PARAMS: SmartParams = {
@@ -116,6 +122,7 @@ export const DEFAULT_SMART_PARAMS: SmartParams = {
   showdownStop: 'par',
   inspirationTarget: 2,
   skill: 1,
+  economyHorizon: 4,
 }
 
 /**
@@ -160,6 +167,15 @@ const GENRE_PRIOR: Partial<Record<GenreId, number>> = {
   // An EXP a turn is worth the bot's EXP weight in Fame the odds can't see
   'rap': 2.0,
 }
+
+/**
+ * Genres that pay out over the turns still to come (EXP, cheaper upgrades,
+ * Inspiration) rather than in the fight in front of the bard. What they have
+ * already paid is banked, so their worth is the turns left, not the price paid.
+ * The floor is what still counts at the very end: Rap's EXP and Pop's
+ * Inspiration can be banked for the showdown; cheaper upgrades can't.
+ */
+const ECONOMY_FLOOR: Partial<Record<GenreId, number>> = { 'lo-fi': 0, rap: 0.25, pop: 0.5 }
 
 /** Genre reach checks, following the tunable die-size limits. */
 const isBluegrassDie = (d: Dice) => getMaxValue(d.type) >= getTunables().bluegrassMinFaces && getMaxValue(d.type) <= getTunables().bluegrassMaxFaces
@@ -342,6 +358,23 @@ export class SmartBot {
   private endgame(): boolean {
     const gate = getTunables().fameFinalBossThreshold
     return !!this.state.pendingPhase || Math.max(...this.state.players.map((p) => p.fame)) >= gate * 0.65
+  }
+
+  /** Rough turns left before the showdown, from the Fame leader's pace so far. */
+  private turnsLeft(): number {
+    if (this.state.pendingPhase) return 0
+    const gate = getTunables().fameFinalBossThreshold
+    const leader = Math.max(...this.state.players.map((p) => p.fame))
+    const pace = Math.max(1, leader / Math.max(1, this.state.currentRound))
+    return Math.max(0, (gate - leader) / pace)
+  }
+
+  /** Share of an economy genre's worth still to come (1 for every other genre). */
+  private economyShare(id: GenreId): number {
+    const floor = ECONOMY_FLOOR[id]
+    if (floor === undefined) return 1
+    const share = Math.min(1, this.turnsLeft() / Math.max(1, this.p.economyHorizon))
+    return floor + (1 - floor) * share
   }
 
   private spareInspiration(player: Player): number {
@@ -872,7 +905,7 @@ export class SmartBot {
     const spaces = Math.max(1, this.state.spaces.filter((s) => s.monsters.length > 0).length)
     for (const s of genres) {
       const prior = GENRE_PRIOR[s]
-      if (prior) total += prior * this.p.priorScale * (fit[s] ?? 1) * spaces * 0.25
+      if (prior) total += prior * this.p.priorScale * (fit[s] ?? 1) * this.economyShare(s) * spaces * 0.25
     }
     return total
   }
@@ -906,7 +939,7 @@ export class SmartBot {
       trance: 1,
     }
     const spaces = Math.max(1, this.state.spaces.filter((s) => s.monsters.length > 0).length)
-    for (const st of genres) total += GENRE_MEASURED[st] * fit[st] * this.p.priorScale * spaces * 0.25
+    for (const st of genres) total += GENRE_MEASURED[st] * fit[st] * this.economyShare(st) * this.p.priorScale * spaces * 0.25
     return total
   }
 
@@ -943,13 +976,27 @@ export class SmartBot {
     if (forced && this.state.currentRound + 1 >= forced.fromRound && !me.genres.includes(forced.id)) {
       const offerIndex = this.state.genreOffers.indexOf(forced.id)
       if (offerIndex >= 0 && canAfford(me, genreCost(forced.id))) {
-        // At the genre cap the first owned genre makes room
-        const replaceGenreId = me.genres.length >= maxGenres() ? me.genres[0] : undefined
+        // At the genre cap the owned genre worth least now makes room
+        const replaceGenreId = me.genres.length >= maxGenres() ? this.weakestGenre(me, forced.id) : undefined
         this.act({ type: 'BUY_GENRE', offerIndex, ...(replaceGenreId ? { replaceGenreId } : {}) })
       }
     }
     for (let guard = 0; guard < 30; guard++) if (!this.shopStep()) break
     this.act({ type: 'CLOSE_STUDIO' })
+  }
+
+  /** The owned genre whose loss leaves the strongest setlist once `incoming` joins. */
+  private weakestGenre(me: Player, incoming: GenreId): GenreId {
+    let best = me.genres[0]
+    let bestValue = -Infinity
+    for (const drop of me.genres) {
+      const v = this.boardStrength(me, me.songs, [...me.genres.filter((g) => g !== drop), incoming])
+      if (v > bestValue) {
+        bestValue = v
+        best = drop
+      }
+    }
+    return best
   }
 
   private shopStep(): boolean {
@@ -1005,8 +1052,13 @@ export class SmartBot {
             bestDrop = drop
           }
         }
-        // Swapping throws away what the old genre cost: demand a clear gain
-        if (bestDrop) options.push({ value: bestValue * 0.7, cost, action: { type: 'BUY_GENRE', offerIndex, replaceGenreId: bestDrop } })
+        // Demand a clear gain before swapping a genre that keeps paying in fights. An
+        // economy genre's payout so far is banked and its worth already counts only
+        // the turns left, so it goes as soon as the new genre is worth more.
+        if (bestDrop) {
+          const margin = ECONOMY_FLOOR[bestDrop] !== undefined ? 1 : 0.7
+          options.push({ value: bestValue * margin, cost, action: { type: 'BUY_GENRE', offerIndex, replaceGenreId: bestDrop } })
+        }
       }
     })
 
